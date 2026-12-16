@@ -12,6 +12,14 @@ This folder wraps the compiled static PWA (`../dist`) into a standalone offline-
 4. If prompted by Android/One UI, enable **Install unknown apps** for **My Files** (or your browser) and tap **Install**.
 5. Launch **Pillars** from your app drawer, go to **Settings → Manual GitHub Cross-Device Sync**, enter the same private data repository (`owner`, `repo`, `branch`, `filePath`) and fine-grained PAT you use on your iPhone, tap **Save Config**, and tap **Pull** to sync your entries.
 
+## Adding the Homescreen Progress Widget
+
+The APK includes a resizable native Android Homescreen Widget showing progress bars for **Physical** (Pushups, Miles Ran), **Mental** (Books Read, Papers Read), and **Spiritual** (Daily Study, 30-day Meditation rate):
+
+1. Long-press an empty area of your Samsung tablet's home screen and tap **Widgets**.
+2. Scroll to **Pillars** and drag the **Pillars** progress widget onto your home screen (resizable horizontally and vertically).
+3. The widget automatically refreshes whenever you open the app, log/edit/delete an entry, update goals, or tap **Pull / Push**—and tapping the widget opens **Pillars** directly.
+
 ## Notes on App Updates & Signing
 
 - **Zero-config default**: Out of the box, GitHub Actions builds a debug-signed `Pillars.apk`. Because each GitHub runner generates a fresh ephemeral debug key, Android will ask you to **uninstall the old APK before installing a newer build** (remember to tap **Push** first, then **Pull** after reinstalling!).

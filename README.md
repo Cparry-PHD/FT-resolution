@@ -24,7 +24,8 @@ All data lives locally in `IndexedDB` so logging works instantly offline. Cross-
 1. Open the repo's **Releases** page on your tablet: `.../releases/tag/android-latest`
 2. Tap **`Pillars.apk`** to download it, then open it from **My Files → Downloads**.
 3. If prompted, allow **Install unknown apps** for My Files (or temporarily toggle off Samsung **Auto Blocker** during installation) and tap **Install**.
-4. See [android-apk/README.md](android-apk/README.md) for optional persistent keystore signing details.
+4. **Optional Homescreen Widget**: Long-press your home screen → **Widgets** → **Pillars** to add a resizable progress-bar widget showing Physical, Mental, and Spiritual progress at a glance.
+5. See [android-apk/README.md](android-apk/README.md) for optional persistent keystore signing details.
 
 **Option B — Browser PWA:**
 1. Open the GitHub Pages URL in **Chrome** (`⋮` → **Install app**) or **Samsung Internet** (`≡` → **Add page to → Home screen**).

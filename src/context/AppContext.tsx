@@ -54,6 +54,7 @@ import {
   saveSyncStatus,
   saveThemePreference,
 } from '../lib/settings';
+import { syncNativeHomeWidget } from '../lib/widgetBridge';
 
 export interface ToastMessage {
   id: string;
@@ -210,6 +211,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
   }, [theme]);
+
+  // Keep Android Homescreen Widget in sync whenever entries, goals, or date change
+  useEffect(() => {
+    if (isLoading) return;
+    syncNativeHomeWidget(entries, goals, today);
+  }, [isLoading, entries, goals, today]);
 
   const setTheme = useCallback((pref: ThemePreference) => {
     setThemeState(pref);
