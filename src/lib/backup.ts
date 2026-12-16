@@ -60,7 +60,70 @@ export function createEntriesCsv(entries: LogEntry[]): string {
   return rows.join('\r\n') + '\r\n';
 }
 
+interface CapacitorGlobal {
+  isNativePlatform?: () => boolean;
+  Plugins?: {
+    Filesystem?: {
+      writeFile: (opts: {
+        path: string;
+        data: string;
+        directory: string;
+        encoding: string;
+      }) => Promise<{ uri: string }>;
+    };
+    Share?: {
+      share: (opts: {
+        title?: string;
+        text?: string;
+        url?: string;
+        dialogTitle?: string;
+      }) => Promise<void>;
+    };
+  };
+}
+
 export function triggerFileDownload(
+  filename: string,
+  content: string,
+  mimeType: string
+): void {
+  const cap = (
+    globalThis as unknown as { Capacitor?: CapacitorGlobal }
+  ).Capacitor;
+
+  // Inside the Android Capacitor APK, write to cache and open Android's native Share/Save sheet
+  if (
+    cap?.isNativePlatform?.() &&
+    cap.Plugins?.Filesystem &&
+    cap.Plugins?.Share
+  ) {
+    const fs = cap.Plugins.Filesystem;
+    const share = cap.Plugins.Share;
+    void fs
+      .writeFile({
+        path: filename,
+        data: content,
+        directory: 'CACHE',
+        encoding: 'utf8',
+      })
+      .then(({ uri }) =>
+        share.share({
+          title: filename,
+          url: uri,
+          dialogTitle: `Save or share ${filename}`,
+        })
+      )
+      .catch(() => {
+        // Fallback to browser download if native share is cancelled/unavailable
+        downloadInBrowser(filename, content, mimeType);
+      });
+    return;
+  }
+
+  downloadInBrowser(filename, content, mimeType);
+}
+
+function downloadInBrowser(
   filename: string,
   content: string,
   mimeType: string

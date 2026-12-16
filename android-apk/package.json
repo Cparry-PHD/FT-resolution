@@ -1,0 +1,20 @@
+{
+  "name": "pillars-android-apk",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Standalone Capacitor Android APK wrapper for the Pillars Goal Tracker PWA",
+  "scripts": {
+    "cap:sync": "cap sync android",
+    "sync:icons": "node scripts/sync-android-icons.mjs",
+    "prepare:android": "npm run cap:sync && npm run sync:icons"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.2.0",
+    "@capacitor/core": "^7.2.0",
+    "@capacitor/filesystem": "^7.1.0",
+    "@capacitor/share": "^7.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.2.0"
+  }
+}

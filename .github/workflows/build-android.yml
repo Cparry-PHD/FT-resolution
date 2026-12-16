@@ -1,0 +1,97 @@
+name: Build Android APK (Samsung Tablet)
+
+on:
+  push:
+    branches: ['main']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install root PWA dependencies
+        run: npm ci
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Build static web bundle
+        run: npm run build
+
+      - name: Install android-apk dependencies
+        working-directory: android-apk
+        run: npm ci
+
+      - name: Sync Capacitor Android project and icons
+        working-directory: android-apk
+        run: |
+          npx cap sync android
+          node scripts/sync-android-icons.mjs
+
+      - name: Decode optional signing keystore
+        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        shell: bash
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "${{ runner.temp }}/release.keystore"
+          echo "ANDROID_KEYSTORE_PATH=${{ runner.temp }}/release.keystore" >> "$GITHUB_ENV"
+
+      - name: Build APK with Gradle
+        working-directory: android-apk/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$ANDROID_KEYSTORE_PATH" ]; then
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "${{ runner.temp }}/Pillars.apk"
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "${{ runner.temp }}/Pillars.apk"
+          fi
+
+      - name: Upload Pillars.apk workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Pillars-APK
+          path: ${{ runner.temp }}/Pillars.apk
+          retention-days: 30
+
+      - name: Publish rolling android-latest GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest "${{ runner.temp }}/Pillars.apk" --clobber
+          else
+            gh release create android-latest "${{ runner.temp }}/Pillars.apk" \
+              --title "Pillars Android APK (Latest)" \
+              --notes "Latest standalone Android/Samsung tablet APK built from \`main\`. Download \`Pillars.apk\` on your tablet and tap to install." \
+              --latest=false
+          fi
